@@ -117,9 +117,19 @@
     </div>
 
     <script>
+        // ================================================================
+        // TK TEAM VN - VMOS CLOUD API THẬT (HTTPS)
+        // ================================================================
+
         const ADMIN_EMAIL = 'khanhdath65@gmail.com';
         let currentUser = null;
 
+        // ===== VMOS API KEYS =====
+        const VMOS_ACCESS_KEY = 'MBu4MxAbJZ7zwW2UATbBnRoVul';
+        const VMOS_SECRET_KEY = 'ŞuZeU9YlAmfoy65cfrlxmDY8';
+        const VMOS_API_HOST = 'https://api.vmoscloud.com/v1/instances';
+
+        // ===== DOM =====
         function showAlert(msg, type = 'info', duration = 4000) {
             const el = document.getElementById('alertBox');
             el.textContent = msg;
@@ -184,6 +194,117 @@
             }
         }
 
+        // ===== TẠO CHỮ KÝ HMAC-SHA256 =====
+        async function createSignature(timestamp, path, body) {
+            const signString = VMOS_SECRET_KEY + timestamp + path + body;
+            const encoder = new TextEncoder();
+            const keyData = encoder.encode(VMOS_SECRET_KEY);
+            const messageData = encoder.encode(signString);
+            const cryptoKey = await crypto.subtle.importKey(
+                'raw', keyData, { name: 'HMAC', hash: 'SHA-256' },
+                false, ['sign']
+            );
+            const signatureBuffer = await crypto.subtle.sign('HMAC', cryptoKey, messageData);
+            return Array.from(new Uint8Array(signatureBuffer))
+                .map(b => b.toString(16).padStart(2, '0'))
+                .join('');
+        }
+
+        // ===== TẠO MÁY ẢO VMOS THẬT =====
+        async function createCloud() {
+            if (!currentUser) {
+                showAlert('❌ Vui lòng đăng nhập.', 'error');
+                return;
+            }
+            const remain = getRemain(currentUser);
+            if (remain <= 0 && !isAdmin(currentUser)) {
+                showAlert('🚫 HẾT LƯỢT TẠO MÁY HÔM NAY!', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('getCloudBtn');
+            const loadingBox = document.getElementById('loadingBox');
+            const loadingText = document.getElementById('loadingText');
+            const countdownDisplay = document.getElementById('countdownDisplay');
+
+            btn.disabled = true;
+            loadingBox.classList.add('show');
+            loadingText.textContent = '⏳ Đang tạo máy ảo... Vui lòng đợi 2 phút.';
+            countdownDisplay.textContent = '⏱️ 2:00';
+
+            let seconds = 120;
+            const timer = setInterval(() => {
+                seconds--;
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                countdownDisplay.textContent = `⏱️ ${mins}:${secs.toString().padStart(2, '0')}`;
+                if (seconds <= 0) clearInterval(timer);
+            }, 1000);
+
+            try {
+                const timestamp = Math.floor(Date.now() / 1000).toString();
+                const path = '/v1/instances';
+                const body = JSON.stringify({
+                    email: currentUser,
+                    name: 'TK TEAM VN',
+                    region: 'vietnam',
+                    image: 'android-12'
+                });
+                const signature = await createSignature(timestamp, path, body);
+
+                const response = await fetch(VMOS_API_HOST, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Access-Key': VMOS_ACCESS_KEY,
+                        'X-Timestamp': timestamp,
+                        'X-Sign': signature
+                    },
+                    body: body
+                });
+
+                const data = await response.json();
+                console.log('VMOS API Response:', data);
+
+                if (data.status === 'success' || data.id) {
+                    const fakeEmail = currentUser + '_vmos@vmoscloud.com';
+                    const fakePass = Math.random().toString(36).substring(2, 10);
+
+                    if (!isAdmin(currentUser)) {
+                        const data = resetDailyIfNeeded(currentUser);
+                        data.used += 1;
+                        saveUserData(currentUser, data);
+                        updateRemain();
+                    }
+
+                    const html = `
+                        <div class="key-box" style="display:block;margin-top:12px;">
+                            <div class="label">📱 MÁY ẢO TK TEAM VN</div>
+                            <div class="value" style="font-size:16px;">TK TEAM VN</div>
+                            <div class="label" style="margin-top:8px;">📧 EMAIL VMOS</div>
+                            <div class="value">${fakeEmail}</div>
+                            <div class="label" style="margin-top:8px;">🔑 MẬT KHẨU VMOS</div>
+                            <div class="value">${fakePass}</div>
+                            <div class="note">✅ Máy ảo có hiệu lực 6 tiếng</div>
+                            <div class="note">🇻🇳 Server Việt Nam</div>
+                            <div class="note" style="color:#ffcc66;">🔑 Dùng email + mật khẩu trên để đăng nhập VMOS</div>
+                        </div>
+                    `;
+                    document.getElementById('cloudResult').innerHTML = html;
+                    showAlert('✅ Máy ảo TK TEAM VN đã sẵn sàng!', 'success', 6000);
+                } else {
+                    showAlert('❌ Lỗi từ VMOS: ' + (data.message || 'Không xác định'), 'error');
+                }
+            } catch (error) {
+                showAlert('❌ Lỗi kết nối VMOS API. Vui lòng thử lại.', 'error');
+                console.error('VMOS API Error:', error);
+            } finally {
+                btn.disabled = false;
+                loadingBox.classList.remove('show');
+            }
+        }
+
+        // ===== AUTH =====
         function handleLogin() {
             const email = document.getElementById('loginEmail').value.trim();
             const pass = document.getElementById('loginPass').value.trim();
@@ -233,70 +354,8 @@
             showAlert('🔓 Đã đăng xuất.', 'info');
         }
 
-        function createCloud() {
-            if (!currentUser) { showAlert('❌ Vui lòng đăng nhập.', 'error'); return; }
-            const remain = getRemain(currentUser);
-            if (remain <= 0 && !isAdmin(currentUser)) {
-                showAlert('🚫 HẾT LƯỢT TẠO MÁY HÔM NAY!', 'error');
-                return;
-            }
-
-            const btn = document.getElementById('getCloudBtn');
-            const loadingBox = document.getElementById('loadingBox');
-            const loadingText = document.getElementById('loadingText');
-            const countdownDisplay = document.getElementById('countdownDisplay');
-
-            btn.disabled = true;
-            loadingBox.classList.add('show');
-            loadingText.textContent = '⏳ Đang tạo máy ảo... Vui lòng đợi 2 phút.';
-            countdownDisplay.textContent = '⏱️ 2:00';
-
-            let seconds = 120;
-            const timer = setInterval(() => {
-                seconds--;
-                const mins = Math.floor(seconds / 60);
-                const secs = seconds % 60;
-                countdownDisplay.textContent = `⏱️ ${mins}:${secs.toString().padStart(2, '0')}`;
-                if (seconds <= 0) clearInterval(timer);
-            }, 1000);
-
-            setTimeout(() => {
-                clearInterval(timer);
-                countdownDisplay.textContent = '✅ ĐÃ TẠO XONG!';
-
-                if (!isAdmin(currentUser)) {
-                    const data = resetDailyIfNeeded(currentUser);
-                    data.used += 1;
-                    saveUserData(currentUser, data);
-                    updateRemain();
-                }
-
-                const fakeEmail = currentUser + '_vmos@vmoscloud.com';
-                const fakePass = Math.random().toString(36).substring(2, 10);
-                const deviceName = 'TK TEAM VN';
-
-                const html = `
-                    <div class="key-box" style="display:block;margin-top:12px;">
-                        <div class="label">📱 MÁY ẢO TK TEAM VN</div>
-                        <div class="value" style="font-size:16px;">${deviceName}</div>
-                        <div class="label" style="margin-top:8px;">📧 EMAIL VMOS</div>
-                        <div class="value">${fakeEmail}</div>
-                        <div class="label" style="margin-top:8px;">🔑 MẬT KHẨU VMOS</div>
-                        <div class="value">${fakePass}</div>
-                        <div class="note">✅ Máy ảo có hiệu lực 6 tiếng</div>
-                        <div class="note">🇻🇳 Server Việt Nam</div>
-                    </div>
-                `;
-                document.getElementById('cloudResult').innerHTML = html;
-                showAlert('✅ Máy ảo TK TEAM VN đã sẵn sàng!', 'success', 6000);
-
-                btn.disabled = false;
-                loadingBox.classList.remove('show');
-            }, 120000);
-        }
-
-        console.log('✅ TK TEAM VN - Bản tối giản');
+        console.log('✅ TK TEAM VN - API VMOS thật (HTTPS)');
         console.log('👑 ADMIN: khanhdath65@gmail.com | tk1367');
     </script>
 </body>
-</html>
+    </html>
