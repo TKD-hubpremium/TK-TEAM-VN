@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TK TEAM VN</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
+        body { background:#0a0e1a; min-height:100vh; display:flex; justify-content:center; align-items:center; padding:16px; }
+        .container { max-width:420px; width:100%; background:#111827; border-radius:40px; padding:28px 22px 32px; border:1px solid #2a3a5a; box-shadow:0 20px 50px rgba(0,0,0,0.8); text-align:center; }
+        .title { font-size:32px; font-weight:800; background:linear-gradient(90deg,#00ccff,#00ff88); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .slogan { color:#8aa0c0; font-size:14px; letter-spacing:2px; margin:4px 0 16px; }
+        .input-group { margin-bottom:14px; text-align:left; }
+        .input-group label { color:#b0c8e0; font-size:14px; font-weight:500; display:block; margin-bottom:4px; }
+        .input-group input { width:100%; padding:14px 18px; background:rgba(0,0,0,0.4); border:1px solid #1e2c3e; border-radius:40px; color:#fff; font-size:16px; outline:none; }
+        .input-group input:focus { border-color:#00aaff; }
+        .btn { width:100%; padding:16px; background:linear-gradient(135deg,#00cc66,#0055bb); border:none; border-radius:60px; color:#fff; font-size:18px; font-weight:700; cursor:pointer; transition:0.2s; margin-top:4px; }
+        .btn:active { transform:scale(0.97); }
+        .btn:disabled { opacity:0.5; cursor:not-allowed; }
+        .alert { padding:10px 16px; border-radius:30px; margin-bottom:14px; display:none; font-size:14px; font-weight:600; }
+        .alert.show { display:block; }
+        .alert.error { background:#441111; border:1px solid #882222; color:#ff8888; }
+        .alert.success { background:#114422; border:1px solid #228844; color:#88ff88; }
+        .alert.info { background:#112244; border:1px solid #224488; color:#88ccff; }
+        .hidden { display:none; }
+        .remain-box { background:rgba(0,0,0,0.3); border-radius:30px; padding:10px 16px; margin:12px 0; border:1px solid #1a2a3a; display:flex; justify-content:space-between; align-items:center; }
+        .remain-box .label { color:#8aa0c0; font-size:14px; }
+        .remain-box .value { color:#00ff88; font-size:22px; font-weight:700; }
+        .key-box { margin-top:16px; background:rgba(0,20,40,0.6); border-radius:30px; padding:16px; border:2px solid #ffcc66; display:none; text-align:left; }
+        .key-box .label { font-size:12px; color:#8aa0c0; text-transform:uppercase; }
+        .key-box .value { font-family:'Courier New',monospace; font-size:14px; font-weight:700; color:#ffdd88; word-break:break-all; margin:4px 0; background:rgba(0,0,0,0.3); padding:8px 12px; border-radius:12px; }
+        .key-box .note { font-size:13px; color:#8aa0c0; margin-top:6px; }
+        .footer { color:#3a4a5a; font-size:12px; margin-top:18px; border-top:1px solid rgba(255,255,255,0.03); padding-top:14px; }
+        .loading-box { display:none; margin:12px 0; padding:16px; background:rgba(0,0,0,0.3); border-radius:30px; border:1px solid #1a2a3a; }
+        .loading-box.show { display:block; }
+        .spinner { display:inline-block; width:24px; height:24px; border:3px solid rgba(0,200,255,0.2); border-top-color:#00ccff; border-radius:50%; animation:spin 0.8s linear infinite; margin-right:10px; vertical-align:middle; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        .tab-menu { display:flex; gap:4px; margin-bottom:16px; background:rgba(0,0,0,0.3); border-radius:40px; padding:4px; }
+        .tab-btn { flex:1; padding:12px 0; background:transparent; border:none; border-radius:40px; color:#6a8aaa; font-weight:700; font-size:15px; cursor:pointer; transition:0.2s; }
+        .tab-btn.active { background:#004488; color:#fff; box-shadow:0 0 20px rgba(0,100,255,0.15); }
+        .tab-content { display:none; animation:fadeUp 0.3s ease; }
+        .tab-content.active { display:block; }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+        .countdown { color:#ffcc66; font-size:16px; font-weight:700; margin:6px 0; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="title">TK TEAM VN 🇻🇳</div>
+        <div class="slogan">MÁY ẢO CLOUD – VMOS</div>
+
+        <div id="alertBox" class="alert"></div>
+
+        <div class="tab-menu" id="authTabs">
+            <button class="tab-btn active" onclick="showTab('tabLogin')">🔓 Đăng nhập</button>
+            <button class="tab-btn" onclick="showTab('tabRegister')">📝 Đăng ký</button>
+            <button class="tab-btn" onclick="showTab('tabForgot')">🔑 Quên mật khẩu</button>
+        </div>
+
+        <!-- ĐĂNG NHẬP -->
+        <div id="tabLogin" class="tab-content active">
+            <div class="input-group">
+                <label>📧 Email</label>
+                <input type="email" id="loginEmail" placeholder="Nhập email" />
+            </div>
+            <div class="input-group">
+                <label>🔒 Mật khẩu</label>
+                <input type="password" id="loginPass" placeholder="Nhập mật khẩu" />
+            </div>
+            <button class="btn" onclick="handleLogin()">ĐĂNG NHẬP</button>
+        </div>
+
+        <!-- ĐĂNG KÝ -->
+        <div id="tabRegister" class="tab-content">
+            <div class="input-group">
+                <label>📧 Email</label>
+                <input type="email" id="regEmail" placeholder="Nhập email" />
+            </div>
+            <div class="input-group">
+                <label>🔒 Mật khẩu</label>
+                <input type="password" id="regPass" placeholder="Ít nhất 4 ký tự" />
+            </div>
+            <button class="btn" onclick="handleRegister()">ĐĂNG KÝ</button>
+        </div>
+
+        <!-- QUÊN MẬT KHẨU -->
+        <div id="tabForgot" class="tab-content">
+            <div style="color:#ffcc66;font-size:20px;font-weight:700;margin-bottom:8px;">🔑 QUÊN MẬT KHẨU</div>
+            <div style="background:rgba(0,0,0,0.3);border-radius:20px;padding:16px;margin:12px 0;border:1px solid #1a2a3a;color:#b0c8e0;font-size:15px;line-height:1.8;">
+                📩 Liên hệ admin qua <strong>Telegram</strong>:<br>
+                👤 <strong>@TKTeamVN</strong> hoặc <strong>@TKAdmin</strong>
+            </div>
+            <button class="btn" onclick="showTab('tabLogin')" style="background:linear-gradient(135deg,#0055bb,#003377);">← QUAY LẠI</button>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="dashboard" class="hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <span style="color:#d0e0ff;font-size:18px;font-weight:700;">👋 <span id="userDisplay">User</span></span>
+                <button class="btn" style="width:auto;padding:8px 20px;font-size:14px;" onclick="handleLogout()">🚪 Thoát</button>
+            </div>
+            <div class="remain-box">
+                <span class="label">📱 Máy ảo còn lại hôm nay</span>
+                <span class="value" id="remainCount">0</span>
+            </div>
+            <button class="btn" id="getCloudBtn" onclick="createCloud()">☁️ TẠO MÁY ẢO</button>
+            <div class="loading-box" id="loadingBox">
+                <span class="spinner"></span>
+                <span style="color:#b0c8e0;font-size:16px;" id="loadingText">Đang xử lý...</span>
+                <div class="countdown" id="countdownDisplay"></div>
+            </div>
+            <div id="cloudResult" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="footer">© 2026 TK TEAM VN – Sức mạnh đoàn kết</div>
+    </div>
+
+    <script>
+        const ADMIN_EMAIL = 'khanhdath65@gmail.com';
+        let currentUser = null;
+
+        function showAlert(msg, type = 'info', duration = 4000) {
+            const el = document.getElementById('alertBox');
+            el.textContent = msg;
+            el.className = 'alert show ' + type;
+            clearTimeout(el._timer);
+            el._timer = setTimeout(() => { el.className = 'alert'; }, duration);
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelector('.tab-btn[onclick="showTab(\'' + tabId + '\')"]').classList.add('active');
+        }
+
+        function getUsers() {
+            try { return JSON.parse(localStorage.getItem('tk_users')) || {}; } catch { return {}; }
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem('tk_users', JSON.stringify(users));
+        }
+
+        function getUserData(email) {
+            const all = JSON.parse(localStorage.getItem('tk_user_data') || '{}');
+            return all[email] || { used: 0, lastReset: null };
+        }
+
+        function saveUserData(email, data) {
+            const all = JSON.parse(localStorage.getItem('tk_user_data') || '{}');
+            all[email] = data;
+            localStorage.setItem('tk_user_data', JSON.stringify(all));
+        }
+
+        function resetDailyIfNeeded(email) {
+            const data = getUserData(email);
+            const today = new Date().toDateString();
+            if (data.lastReset !== today) {
+                data.used = 0;
+                data.lastReset = today;
+                saveUserData(email, data);
+            }
+            return data;
+        }
+
+        function isAdmin(email) { return email === ADMIN_EMAIL; }
+
+        function getRemain(email) {
+            if (isAdmin(email)) return Infinity;
+            const data = resetDailyIfNeeded(email);
+            return 1 - data.used;
+        }
+
+        function updateRemain() {
+            const remain = getRemain(currentUser);
+            const el = document.getElementById('remainCount');
+            if (isAdmin(currentUser)) {
+                el.textContent = '♾️';
+            } else {
+                el.textContent = remain;
+                el.style.color = remain <= 0 ? '#ff6666' : '#00ff88';
+            }
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const pass = document.getElementById('loginPass').value.trim();
+            if (!email || !email.includes('@') || !pass) {
+                showAlert('❌ Vui lòng nhập email và mật khẩu.', 'error');
+                return;
+            }
+            const users = getUsers();
+            if (users[email] === pass || (isAdmin(email) && pass === 'tk1367')) {
+                currentUser = email;
+                document.getElementById('userDisplay').textContent = email;
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                document.getElementById('dashboard').classList.remove('hidden');
+                updateRemain();
+                showAlert('✅ Đăng nhập thành công!', 'success');
+            } else {
+                showAlert('❌ Sai email hoặc mật khẩu.', 'error');
+            }
+        }
+
+        function handleRegister() {
+            const email = document.getElementById('regEmail').value.trim();
+            const pass = document.getElementById('regPass').value.trim();
+            if (!email || !email.includes('@') || pass.length < 4) {
+                showAlert('❌ Email hoặc mật khẩu không hợp lệ.', 'error');
+                return;
+            }
+            const users = getUsers();
+            if (users[email]) {
+                showAlert('❌ Email đã tồn tại.', 'error');
+                return;
+            }
+            users[email] = pass;
+            saveUsers(users);
+            showAlert('✅ Đăng ký thành công! Đăng nhập ngay.', 'success');
+            showTab('tabLogin');
+            document.getElementById('loginEmail').value = email;
+            document.getElementById('loginPass').value = '';
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById('dashboard').classList.add('hidden');
+            showTab('tabLogin');
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPass').value = '';
+            showAlert('🔓 Đã đăng xuất.', 'info');
+        }
+
+        function createCloud() {
+            if (!currentUser) { showAlert('❌ Vui lòng đăng nhập.', 'error'); return; }
+            const remain = getRemain(currentUser);
+            if (remain <= 0 && !isAdmin(currentUser)) {
+                showAlert('🚫 HẾT LƯỢT TẠO MÁY HÔM NAY!', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('getCloudBtn');
+            const loadingBox = document.getElementById('loadingBox');
+            const loadingText = document.getElementById('loadingText');
+            const countdownDisplay = document.getElementById('countdownDisplay');
+
+            btn.disabled = true;
+            loadingBox.classList.add('show');
+            loadingText.textContent = '⏳ Đang tạo máy ảo... Vui lòng đợi 2 phút.';
+            countdownDisplay.textContent = '⏱️ 2:00';
+
+            let seconds = 120;
+            const timer = setInterval(() => {
+                seconds--;
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                countdownDisplay.textContent = `⏱️ ${mins}:${secs.toString().padStart(2, '0')}`;
+                if (seconds <= 0) clearInterval(timer);
+            }, 1000);
+
+            setTimeout(() => {
+                clearInterval(timer);
+                countdownDisplay.textContent = '✅ ĐÃ TẠO XONG!';
+
+                if (!isAdmin(currentUser)) {
+                    const data = resetDailyIfNeeded(currentUser);
+                    data.used += 1;
+                    saveUserData(currentUser, data);
+                    updateRemain();
+                }
+
+                const fakeEmail = currentUser + '_vmos@vmoscloud.com';
+                const fakePass = Math.random().toString(36).substring(2, 10);
+                const deviceName = 'TK TEAM VN';
+
+                const html = `
+                    <div class="key-box" style="display:block;margin-top:12px;">
+                        <div class="label">📱 MÁY ẢO TK TEAM VN</div>
+                        <div class="value" style="font-size:16px;">${deviceName}</div>
+                        <div class="label" style="margin-top:8px;">📧 EMAIL VMOS</div>
+                        <div class="value">${fakeEmail}</div>
+                        <div class="label" style="margin-top:8px;">🔑 MẬT KHẨU VMOS</div>
+                        <div class="value">${fakePass}</div>
+                        <div class="note">✅ Máy ảo có hiệu lực 6 tiếng</div>
+                        <div class="note">🇻🇳 Server Việt Nam</div>
+                    </div>
+                `;
+                document.getElementById('cloudResult').innerHTML = html;
+                showAlert('✅ Máy ảo TK TEAM VN đã sẵn sàng!', 'success', 6000);
+
+                btn.disabled = false;
+                loadingBox.classList.remove('show');
+            }, 120000);
+        }
+
+        console.log('✅ TK TEAM VN - Bản tối giản');
+        console.log('👑 ADMIN: khanhdath65@gmail.com | tk1367');
+    </script>
+</body>
+</html>
